@@ -2,6 +2,21 @@
 
 Esta entrega final se encuentra en un repositorio nuevo porque incorpora funcionalidades adicionales (autenticación, CRUD, carrito e integración con Mercado Pago), por lo que se presenta como un proyecto independiente de la primera entrega.
 
+
+## Decisiones de Arquitectura y Separación de Responsabilidades
+
+El proyecto implementa una arquitectura híbrida (**BaaS + Backend propio**) diseñada para delegar cada tarea al entorno más eficiente y seguro:
+
+### 1. Responsabilidades del Frontend (React + Firebase BaaS)
+* **Navegación y vistas (SPA):** El enrutamiento de la interfaz (`/`, `/carrito`, `/producto/:id`, `/chat`, `/pago-*`) se gestiona íntegramente en el cliente mediante `React Router DOM`, evitando recargas de página y manteniendo la experiencia fluida.
+* **Autenticación y CRUD de datos:** Al utilizar **Firebase (Auth y Firestore)** como *Backend as a Service*, React se comunica directamente con la base de datos y el servicio de identidad. Esto aprovecha el SDK oficial de Firebase, el manejo nativo de sesiones y las reglas de seguridad de Firestore sin añadir una capa intermedia innecesaria para operaciones estándar de lectura/escritura.
+
+### 2. Responsabilidades del Backend propio (`backEnd/` — Node.js + Express)
+El servidor en Node/Express (estructurado en capas: `routes` → `controllers` → `services`) se reserva exclusivamente para las operaciones críticas que **no pueden ejecutarse en el navegador**:
+* **Seguridad de credenciales:** Aloja y protege claves privadas que jamás deben exponerse en el código cliente (`MERCADOPAGO_ACCESS_TOKEN`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`).
+* **Procesamiento de pagos (`/pagos`):** Ejecuta el SDK oficial de Mercado Pago en el servidor para construir preferencias de pago seguras y retornar el `init_point` al frontend.
+* **Orquestación de IA (`/chat`):** Centraliza las peticiones al asistente virtual, gestionando la lógica de comunicación con Groq y el cambio automático (*fallback*) hacia OpenRouter sin acoplar el frontend a proveedores externos.
+
 ---
 
 > ## ⚠️ IMPORTANTE — Instrucciones para probar el pago
